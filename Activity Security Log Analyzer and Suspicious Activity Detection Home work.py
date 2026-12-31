@@ -237,7 +237,7 @@ def main():
         choice=input("Enter your choice: ").strip()
 
         if choice=="1":
-            fname=input("Enter log filename (default events.txt): ").strip()
+            fname=input("Enter log filename : ").strip()
             if fname=="":
                 fname=FILE_NAME
             res=analyze(fname,thresh)
