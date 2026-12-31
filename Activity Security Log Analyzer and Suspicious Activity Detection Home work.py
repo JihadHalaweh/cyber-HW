@@ -1,5 +1,5 @@
-# Activity: Security Log Analyzer
-#Alaa Khaled Albustanji
+# Activity: Security Log Analyzer and Suspicious Activity Detection
+# Jihad Abu Al Halweh and Ayham Adwan
 
 FILE_NAME = "events.txt"
 REPORT_FILE = "security_report.txt"
@@ -10,12 +10,13 @@ limit=3
 def read_file(name):
     lines=[]
     try:
-        f=open(name,"r",encoding="utf-8")
-        for line in f:
-            clean = line.strip()
-            if clean!="":
-                lines.append(clean)
-        f.close()
+        with open(name,"r") as f:
+            line = f.readline()
+            while line != "":
+                clean = line.strip()
+                if clean!="":
+                    lines.append(clean)
+                line = f.readline()
         return lines
     except FileNotFoundError:
         print("Error: file '"+name+"' not found.")
@@ -51,6 +52,20 @@ def parse_line(rec):
 
 
 
+
+
+def find_suspicious(failed_users, failed_ips, thresh):
+    bad_users=[]
+    for u in failed_users:
+        if failed_users[u]>=thresh:
+            bad_users.append(u)
+
+    bad_ips = []
+    for ip in failed_ips:
+        if failed_ips[ip] >= thresh:
+            bad_ips.append(ip)
+
+    return bad_users,bad_ips
 
 
 def analyze(name, thresh):
@@ -100,15 +115,7 @@ def analyze(name, thresh):
         pct = 0.0
 
     # suspicious users and ips
-    bad_users=[]
-    for u in failed_users:
-        if failed_users[u]>=thresh:
-            bad_users.append(u)
-
-    bad_ips = []
-    for ip in failed_ips:
-        if failed_ips[ip] >= thresh:
-            bad_ips.append(ip)
+    bad_users,bad_ips=find_suspicious(failed_users,failed_ips,thresh)
 
     # highest failed attempts
     if len(failed_users)==0:
@@ -162,10 +169,9 @@ def analyze(name, thresh):
         for i in range(1,len(top)):
             top_str=top_str+", "+top[i]
 
-    inv_f=open(INVALID_FILE,"w",encoding="utf-8")
-    for rec in invalid:
-        inv_f.write(rec+"\n")
-    inv_f.close()
+    with open(INVALID_FILE,"w") as inv_f:
+        for rec in invalid:
+            inv_f.write(rec+"\n")
 
     rep=""
     rep=rep+"========== SECURITY LOG REPORT ==========\n"
@@ -202,9 +208,8 @@ def analyze(name, thresh):
 
     rep=rep+"=========================================\n"
 
-    rep_f=open(REPORT_FILE,"w",encoding="utf-8")
-    rep_f.write(rep)
-    rep_f.close()
+    with open(REPORT_FILE,"w") as rep_f:
+        rep_f.write(rep)
 
     print("Analysis done. Report saved to "+REPORT_FILE)
     return {
@@ -241,9 +246,8 @@ def main():
 
         elif choice=="2":
             try:
-                f=open(REPORT_FILE,"r",encoding="utf-8")
-                print("\n"+f.read())
-                f.close()
+                with open(REPORT_FILE,"r") as f:
+                    print("\n"+f.read())
             except FileNotFoundError:
                 print("No report found yet. Run option 1 first.")
 
